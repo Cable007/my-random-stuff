@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCSS Modal to CSS Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes modal {
+            0% { background: rgba(0, 0, 0, 0); }
+            100% { background: rgba(0, 0, 0, 0.6); }
+        }
+
+        @keyframes modalClose {
+            0% { background: rgba(0, 0, 0, 0.6); }
+            100% { background: rgba(0, 0, 0, 0); }
+        }
+
+        @keyframes content {
+            0% { transform: scale(.5); opacity: 0; }
+            60% { opacity: 1; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes contentClose {
+            0% { transform: scale(1); opacity: 1; }
+            60% { transform: scale(1.2); }
+            70% { opacity: 1; }
+            100% { transform: scale(.5); opacity: 0; }
+        }
+
+        @keyframes slideIn {
+            0% { bottom: -100%; }
+            100% { bottom: 0; }
+        }
+
+        @keyframes slideOut {
+            0% { bottom: 0; }
+            100% { bottom: -100%; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0); 
+            justify-content: center;
+            align-items: center;
+            z-index: 998;
+        }
+
+        .modal:not([hidden]) {
+            display: flex;
+        }
+
+        .modal[data-animated="true"] {
+            animation: modal .2s linear forwards;
+        }
+
+        .modal[data-closing="true"] {
+            pointer-events: none;
+            user-select: none;
+            animation: modalClose .5s linear forwards;
+        }
+
+        .content {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            justify-content: center; 
+            align-items: center;
+        }
+
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 420px;
+            width: fit-content;
+            height: fit-content;
+            background-color: white;
+            color: #1f2937;
+            border-radius: 7px;
+            text-align: center;
+            box-sizing: border-box;
+            padding-bottom: 7px;
+            box-shadow: inset 0 -7px rgba(0, 0, 0, .1), 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+        }
+
+        @media (min-width: 601px) {
+            .content[data-animated="true"] .container {
+                animation: content linear .3s forwards;
+            }
+
+            .content[data-closing="true"] .container {
+                animation: contentClose linear .3s forwards;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                min-width: unset;
+                box-shadow: unset;
+                border-radius: 7px 7px 0 0;
+                width: 100%;
+                position: fixed;
+                top: unset;
+                left: unset;
+                bottom: -100%;
+                transform: unset;
+                padding-bottom: 20px;
+                opacity: 1; 
+            }
+            
+            .container[data-animated="true"] {
+                animation: slideIn .5s ease forwards;
+            }
+
+            .container[data-closing="true"] {
+                animation: slideOut .5s ease forwards;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="open-modal-btn" class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-xl hover:bg-indigo-700 transition duration-150">
+        Show Animated Modal
+    </button>
+
+    <div id="app-modal" class="modal" hidden>
+        <div class="content">
+            <div class="container p-6 w-11/12 md:max-w-lg lg:max-w-xl">
+                <div class="flex justify-end mb-4">
+                    <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <h2 class="text-2xl font-bold mb-3 text-gray-800">Your Animated Modal</h2>
+                <p class="text-gray-600 mb-6">
+                    This modal demonstrates your SCSS styles:
+                    <strong class="font-medium">Fade In/Out</strong> overlay, <strong class="font-medium">Zoom In/Out</strong> on desktop, and <strong class="font-medium">Slide Up/Down</strong> on mobile. Resize your browser window to see the responsive effect!
+                </p>
+
+                <button id="close-modal-footer-btn" class="w-full py-2 bg-red-500 text-white font-semibold rounded-md hover:bg-red-600 transition duration-150">
+                    Close Modal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('app-modal');
+        const contentWrapper = modal.querySelector('.content');
+        const container = modal.querySelector('.container');
+        const openBtn = document.getElementById('open-modal-btn');
+        const closeBtn = document.getElementById('close-modal-btn');
+        const closeFooterBtn = document.getElementById('close-modal-footer-btn');
+
+        const MODAL_ANIMATION_DURATION = 500;
+
+        function openModal() {
+            modal.removeAttribute('data-closing');
+            contentWrapper.removeAttribute('data-closing');
+            container.removeAttribute('data-closing');
+
+            modal.removeAttribute('hidden');
+            requestAnimationFrame(() => {
+                modal.setAttribute('data-animated', 'true');
+                contentWrapper.setAttribute('data-animated', 'true');
+                container.setAttribute('data-animated', 'true');
+            });
+        }
+
+        function closeModal() {
+            modal.removeAttribute('data-animated');
+            contentWrapper.removeAttribute('data-animated');
+            container.removeAttribute('data-animated');
+
+            modal.setAttribute('data-closing', 'true');
+            contentWrapper.setAttribute('data-closing', 'true');
+            container.setAttribute('data-closing', 'true');
+
+            setTimeout(() => {
+                modal.setAttribute('hidden', 'true');
+                
+                modal.removeAttribute('data-closing');
+                contentWrapper.removeAttribute('data-closing');
+                container.removeAttribute('data-closing');
+            }, MODAL_ANIMATION_DURATION); 
+        }
+
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        closeFooterBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal || event.target === contentWrapper) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.hasAttribute('hidden')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
